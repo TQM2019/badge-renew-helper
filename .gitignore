@@ -1,0 +1,14 @@
+/build/
+/smoke/
+/WebData/
+rooms*.txt
+*.exe
+*.dll
+*.zip
+*.user.js
+*.log
+.env*
+*.bak
+*.local.*
+.vs/
+node_modules/
