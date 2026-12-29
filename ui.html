@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#192743;font:14px "Microsoft YaHei UI",sans-serif}main{max-width:1020px;margin:auto;padding:24px 28px;display:flex;flex-direction:column;min-height:100vh;gap:17px}
+header,.row,.cards,.bar{display:flex;align-items:center;gap:12px}header{margin-bottom:3px}h1,h2,p{margin:0}h1{font-size:23px;letter-spacing:1px}h2{font-size:16px}p,small{color:#63718a;font-size:13px}p{margin-top:4px}.grow{flex:1}.cards{gap:16px;align-items:stretch}.card,section{border:1px solid #dfe5ef;background:white;border-radius:15px;padding:18px 20px;box-shadow:0 3px 9px #172d5604}.card{flex:1;min-width:0}.logo{border-radius:13px;background:#345ce5;color:white;padding:10px;width:46px;height:46px}
+button,input,select{font:inherit;border:1px solid #d7deeb;border-radius:8px;padding:9px 14px;background:white;color:inherit}button{font-weight:600;cursor:pointer;white-space:nowrap}button:hover{background:#eef3ff;border-color:#96a9ea}button:disabled{opacity:.5;cursor:default}.link{color:#365bce;background:none;border:none;padding:5px;font-size:13px}.label{display:block;margin:15px 0 7px;color:#52617b;font-size:13px}input{width:100%;font:600 22px Consolas;letter-spacing:1px;background:#f8faff;padding:10px 12px}input:focus{outline:2px solid #6f94ff}input:user-invalid{border-color:#e46745}.mark{background:var(--t);color:var(--c);font-weight:bold;width:34px;line-height:34px;text-align:center;border-radius:10px;font-size:17px}.state{color:#61708a;font-size:12px}.hy{--t:#fff1de;--c:#d96700}.dy{--t:#ddf7f4;--c:#06867f}
+.bar{gap:10px}.bar button{flex:1;padding:12px 4px}.primary,.primary:hover{background:#3159dd;color:white;border-color:#3159dd}.primary:hover{background:#2549bc}.bar .primary{flex:1.6}select{min-width:0;flex:1;padding:8px;font-size:13px}#ops{display:flex;flex-direction:column;gap:15px}#info{font-size:13px;color:#52617b;line-height:1.6}#log{font:13px/1.95 "Microsoft YaHei UI";overflow:auto;position:absolute;inset:0;overflow-wrap:anywhere;color:#40506a;white-space:pre-wrap}.time{font:13px Consolas;color:#8592aa;margin-right:12px}.logpanel{display:flex;flex-direction:column;flex:1;min-height:155px}.inner{position:relative;flex:1;margin-top:10px}.error{color:#bc4329}.done{color:#077760}.checking,.working,.ready{color:#3057d3}#stop{background:#fff3f0;color:#ba3726;border-color:#ffd1c8}dialog{border:0;border-radius:16px;width:500px;padding:24px;color:inherit;box-shadow:0 16px 54px #14214c33}dialog::backdrop{background:#0c183a66}#summary{white-space:pre-wrap;line-height:1.9;overflow:auto;max-height:48vh;background:#f4f6fb;border-radius:8px;padding:12px;margin:16px 0;overflow-wrap:anywhere}#warning{color:#a44f14;margin-bottom:18px}footer{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#768299}footer button.link{font-size:12px;color:inherit;padding:0}
+@media(max-width:690px){main{padding:15px;gap:12px}.card,section{padding:12px}.row{gap:6px}.cards{gap:10px}.state{font-size:11px}.mark{display:none}.bar{gap:7px}select{padding:6px}}
+.account{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;line-height:24px;color:#64738b;margin:10px 0 6px;overflow-wrap:anywhere}.account:before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:currentColor}.online{color:#087857}.unknown{color:#a66018}.label{margin:7px 0 5px}.card{padding-top:14px;padding-bottom:14px}.card .row{gap:9px}.card .link{padding-right:0}@media(max-width:740px){header{flex-wrap:wrap}header .grow{min-width:230px}header button{padding:8px}header p{font-size:12px}.card .mark{display:none}.card h2{font-size:14px}.card .row{gap:4px;flex-wrap:wrap}}
+</style>
+<main><header><svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 3h18v11l-9 7-9-7z"/><path d="m12 5 1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8L6.5 9l3.8-.5Z" fill="white" stroke="none"/></svg>
+<div class="grow"><h1>一键续牌助手</h1><p>登录后核对账号 UID，执行前会再次检查。</p></div><button class="link" id="refresh">刷新登录状态</button><button id="save">保存房间号</button></header>
+<div class="cards" id="cards"></div>
+<section id="ops"><div class="row"><b>执行方式</b><select id="mode"><option value="renew">先续牌，再清空</option><option value="off">仅续牌</option><option value="only">仅清空</option></select><b>清空范围</b><select id="scope"><option value="basic">仅虎粮 / 荧光棒 / 鱼粮</option><option value="all">全部背包礼物</option></select></div>
+<div id="info"></div><div class="bar"><button id="both" class="primary">双平台一键执行</button><button id="runhy">只执行虎牙</button><button id="rundy">只执行斗鱼</button><button hidden id="stop">停止任务</button></div></section>
+<section class="logpanel"><div class="row"><h2 class="grow">执行日志</h2><button class="link" id="clear">清空日志</button></div><div class="inner"><div id="log"></div></div></section>
+<footer><span>房间号保存在本机 · 送礼前会再次确认</span><button class="link" id="lic">WebView2 许可声明</button></footer></main>
+<dialog id="dialog"><h2>确认本次送礼</h2><div id="summary"></div><p id="warning">送出的礼物无法撤回，请核对账号、目标房间和清空范围。</p><div class="row"><button class="grow" id="cancel" autofocus>取消</button><button class="grow primary" id="approve">确认送出</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id), send=s=>chrome.webview.postMessage(s),names={hy:'虎牙',dy:'斗鱼'};
+const mode=$('mode'),scope=$('scope'),dl=$('dialog');
+let notes={},busy=false;
+for(const s of ['hy','dy']){
+ $('cards').insertAdjacentHTML('beforeend','<div class="card '+s+'"><div class="row"><span class="mark">'+names[s][0]+'</span><h2>'+names[s]+'直播</h2><span class="state grow" id="st'+s+'">待执行</span><button class="link" id="login'+s+'">登录 / 切换</button></div><div class="account" role="status" id="acct'+s+'" title="根据本机登录信息显示，账号是否有效以平台返回结果为准">正在检测…</div><label class="label" for="'+s+'">清空目标房间号</label><input id="'+s+'" placeholder="请输入房间号" pattern="[1-9][0-9]{0,14}" title="请输入 1 至 15 位数字，首位不能为 0" inputmode="numeric" autocomplete="off"></div>');
+ $('login'+s).onclick=()=>send('login|'+s);$('run'+s).onclick=()=>start(s);
+}
+function log(s,t,k=''){
+ const line=document.createElement('div'),timer=document.createElement('span');
+ timer.className='time';timer.textContent=new Date().toTimeString().slice(0,8);line.className=k;
+ line.append(timer,(s?names[s]+' · ':'')+t);$('log').append(line);$('log').scrollTop=$('log').scrollHeight;
+}
+function update(){
+ scope.disabled=busy||mode.value==='off';
+ $('info').textContent=(mode.value==='only'?'跳过打卡和续牌。':'每个粉丝牌打卡并送 1 个虎粮或 1 根荧光棒。')+(mode.value==='off'?'保留剩余礼物。':scope.value==='all'?'将送出全部剩余背包礼物，请谨慎选择。':'仅将所选类型的剩余礼物送到上方房间。');
+}
+mode.onchange=scope.onchange=update;update();
+function lock(v){busy=v;document.querySelectorAll('main button:not(#stop,#clear),input,select').forEach(b=>b.disabled=v);$('stop').hidden=!v;update()}
+function rooms(platform){
+ for(const s of ['hy','dy']){
+  const input=$(s);
+  input.value=input.value.trim();
+  input.required=platform==='both'||platform===s;
+ }
+ for(const s of ['hy','dy'])if(!$(s).reportValidity())return '';
+ return $('hy').value+'|'+$('dy').value;
+}
+function state(s,k,t){$('st'+s).className='state grow '+k;$('st'+s).textContent=t}
+function start(s){
+ const r=rooms(s);if(!r||busy)return;notes={};lock(true);
+ for(const p of ['hy','dy'])state(p,'','待执行');
+ send(['run',r,s,mode.value==='off'?'off':scope.value,mode.value==='only'?'only':'renew'].join('|'))
+}
+$('save').onclick=()=>{let r=rooms();if(r)send('save|'+r)};
+$('both').onclick=()=>start('both');$('clear').onclick=()=>$('log').replaceChildren();
+$('refresh').onclick=()=>{for(const s of ['hy','dy']){$('acct'+s).className='account';$('acct'+s).textContent='正在检测…'}send('refresh')};
+$('lic').onclick=()=>send('license');$('stop').onclick=()=>send('stop');
+$('cancel').onclick=dl.oncancel=()=>send('stop');$('approve').onclick=()=>{dl.close();send('approve')};
+chrome.webview.addEventListener('message',({data:{site:s,type:k,text:t}})=>{
+ if(k==='account'){
+  const ok=/^[1-9][0-9]{0,19}$/.test(t),el=$('acct'+s);
+  el.className='account'+(ok?' online':t==='?'?' unknown':'');
+  el.textContent=ok?'已登录  ·  UID '+t:t==='?'?'检测失败，请刷新':'未检测到登录账号';
+  $('login'+s).textContent=ok?'切换账号':'登录 / 切换';
+  return;
+ }
+ if(k==='init'){[$('hy').value,$('dy').value]=t.split('|');log('','请输入所选平台的房间号。执行前会核对账号、库存和目标房间。');return}
+ if(k==='idle'){dl.close();lock(false);for(const p of ['hy','dy'])if(/预检中|待确认|执行中/.test($('st'+p).textContent))state(p,'','已停止')}
+ if(k==='ready'){notes[s]=names[s]+'  ·  '+t;state(s,k,'待确认');return}
+ if(k==='confirm'){$('summary').textContent=mode.selectedOptions[0].text+(mode.value==='off'?'':'  /  '+scope.selectedOptions[0].text)+'\n\n'+Object.values(notes).join('\n\n');dl.showModal();return}
+ if(s&&['checking','working','error','done'].includes(k))state(s,k,({checking:'预检中',working:'执行中',error:'未完成',done:'已完成'})[k]);
+ if(t)log(s,t,k);
+});
+send('init');
+</script></html>
